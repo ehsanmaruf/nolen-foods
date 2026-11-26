@@ -6,6 +6,7 @@ export const site = {
   phone: "01410005269",
   whatsapp: "8801410005269",
   facebook: "https://www.facebook.com/share/1AEDdmcXzd/",
+  email: "nolenfoods.bd@gmail.com",
 };
 
 export const product = {

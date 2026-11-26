@@ -1,5 +1,6 @@
 import Image from "next/image";
 import OrderForm from "@/app/components/OrderForm";
+import ScrollReveal from "@/app/components/ScrollReveal";
 import { faqs } from "@/app/faq";
 import { delivery, product, site } from "@/lib/config";
 import { taka, toBn } from "@/lib/bn";
@@ -23,6 +24,7 @@ export default function Home() {
         url: site.url,
         logo: `${site.url}/images/logo.png`,
         telephone: "+880" + site.phone.slice(1),
+        email: site.email,
         sameAs: [site.facebook],
       },
       {
@@ -102,29 +104,29 @@ export default function Home() {
 
         <section className="facts" aria-label="দাম ও ডেলিভারি">
           <dl>
-            <div><dt>দাম</dt><dd>{taka(product.pricePerPiece)} / পিস</dd></div>
-            <div><dt>ওজন</dt><dd>{product.weight}</dd></div>
-            <div><dt>{delivery.inside.label}</dt><dd>ডেলিভারি {taka(delivery.inside.charge)}</dd></div>
-            <div><dt>{delivery.outside.label}</dt><dd>ডেলিভারি {taka(delivery.outside.charge)}</dd></div>
+            <div data-reveal style={{ "--d": "0ms" } as React.CSSProperties}><dt>দাম</dt><dd>{taka(product.pricePerPiece)} / পিস</dd></div>
+            <div data-reveal style={{ "--d": "90ms" } as React.CSSProperties}><dt>ওজন</dt><dd>{product.weight}</dd></div>
+            <div data-reveal style={{ "--d": "180ms" } as React.CSSProperties}><dt>{delivery.inside.label}</dt><dd>ডেলিভারি {taka(delivery.inside.charge)}</dd></div>
+            <div data-reveal style={{ "--d": "270ms" } as React.CSSProperties}><dt>{delivery.outside.label}</dt><dd>ডেলিভারি {taka(delivery.outside.charge)}</dd></div>
           </dl>
         </section>
 
         <section className="process" aria-labelledby="process-h">
-          <h2 id="process-h">যেভাবে তৈরি হয় পাটালি</h2>
+          <h2 id="process-h" data-reveal>যেভাবে তৈরি হয় পাটালি</h2>
           <ol>
             {steps.map((s, i) => (
-              <li key={s.t}>
+              <li key={s.t} data-reveal style={{ "--d": `${i * 140}ms` } as React.CSSProperties}>
                 <span className="step-n" aria-hidden="true">{toBn(i + 1)}</span>
                 <h3>{s.t}</h3>
                 <p>{s.d}</p>
               </li>
             ))}
           </ol>
-          <p className="keep">সংরক্ষণ: শুকনো ও ঠান্ডা জায়গায় রাখুন।</p>
+          <p className="keep" data-reveal>সংরক্ষণ: শুকনো ও ঠান্ডা জায়গায় রাখুন।</p>
         </section>
 
         <section id="order" className="order" aria-labelledby="order-h">
-          <div className="order-intro">
+          <div className="order-intro" data-reveal>
             <h2 id="order-h">অর্ডার করুন</h2>
             <p>ফর্মটি পূরণ করুন। অর্ডার পেলে আমরা আপনার নম্বরে ফোন করে নিশ্চিত করব।</p>
             <p className="alt">
@@ -133,15 +135,15 @@ export default function Home() {
               <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp-এ মেসেজ দিন</a>
             </p>
           </div>
-          <div className="order-card">
+          <div className="order-card" data-reveal style={{ "--d": "150ms" } as React.CSSProperties}>
             <OrderForm />
           </div>
         </section>
 
         <section className="faq" aria-labelledby="faq-h">
-          <h2 id="faq-h">সাধারণ প্রশ্ন</h2>
+          <h2 id="faq-h" data-reveal>সাধারণ প্রশ্ন</h2>
           {faqs.map((f) => (
-            <details key={f.q}>
+            <details key={f.q} data-reveal>
               <summary>{f.q}</summary>
               <p>{f.a}</p>
             </details>
@@ -152,12 +154,16 @@ export default function Home() {
       <footer className="foot">
         <Image src="/images/logo.png" alt="" width={90} height={61} />
         <p>
-          ফোন ও WhatsApp: <a href={`tel:${site.phone}`}>{phoneBn}</a>
+          ফোন: <a href={`tel:${site.phone}`}>{phoneBn}</a>
+          <br />
+          ইমেইল: <a href={`mailto:${site.email}`}>{site.email}</a>
           <br />
           <a href={site.facebook} target="_blank" rel="noopener noreferrer">ফেসবুক পেজ</a>
         </p>
         <p className="copy">© {toBn(new Date().getFullYear())} নলেন</p>
       </footer>
+
+      <ScrollReveal />
 
       <a
         href={`https://wa.me/${site.whatsapp}`}

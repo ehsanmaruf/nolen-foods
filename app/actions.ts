@@ -21,14 +21,20 @@ const phoneRe = /^(?:\+?88)?01[3-9]\d{8}$/;
 // Google Sheet-এ জমা ও Gmail-এ ইমেইল (Apps Script Web App, README দেখুন)
 async function notify(payload: Record<string, unknown>) {
   const hook = process.env.ORDER_WEBHOOK_URL;
-  if (!hook) return;
+  if (!hook) {
+    console.warn("ORDER_WEBHOOK_URL not set — order not sent to Google Sheet");
+    return;
+  }
   try {
-    await fetch(hook, {
+    const res = await fetch(hook, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
       cache: "no-store",
     });
+    const text = (await res.text()).trim();
+    if (text === "ok") console.log("Google Sheet: saved", payload.type);
+    else console.error("Google Sheet: unexpected response", res.status, text.slice(0, 200));
   } catch (e) {
     console.error("Order webhook failed", e);
   }
