@@ -1,7 +1,7 @@
 "use server";
 
-import { delivery, product, site, type Zone } from "@/lib/config";
-import { toEn } from "@/lib/bn";
+import { delivery, deliveryCharge, product, site, type Zone } from "@/lib/config";
+import { toBn, toEn } from "@/lib/bn";
 
 export type OrderState =
   | { status: "idle" }
@@ -69,14 +69,15 @@ export async function placeOrder(_prev: OrderState, formData: FormData): Promise
   if (values.zone !== "inside" && values.zone !== "outside") errors.zone = "ডেলিভারি এলাকা বেছে নিন";
   if (values.address.length < 10) errors.address = "বাসা, রাস্তা, এলাকা ও জেলাসহ পুরো ঠিকানা লিখুন";
   if (!Number.isInteger(qty) || qty < 1 || qty > product.maxQty)
-    errors.qty = `১ থেকে ${product.maxQty} পিসের মধ্যে বেছে নিন`;
+    errors.qty = `ওয়েবসাইট থেকে ১ থেকে ${toBn(product.maxQty)} পিস অর্ডার করা যায়। বেশি লাগলে ফোন করুন`;
   if (values.note.length > 500) errors.note = "নির্দেশনা ৫০০ অক্ষরের মধ্যে রাখুন";
 
   if (Object.keys(errors).length) return { status: "error", errors, values };
 
   const zone = values.zone as Zone;
   const subtotal = qty * product.pricePerPiece;
-  const total = subtotal + delivery[zone].charge;
+  const charge = deliveryCharge(zone, qty);
+  const total = subtotal + charge;
   const orderId = `NL-${Date.now().toString(36).toUpperCase().slice(-6)}`;
 
   const order = {
@@ -89,7 +90,7 @@ export async function placeOrder(_prev: OrderState, formData: FormData): Promise
     address: values.address,
     qty,
     subtotal,
-    deliveryCharge: delivery[zone].charge,
+    deliveryCharge: charge,
     total,
     note: values.note,
   };
@@ -104,7 +105,7 @@ export async function placeOrder(_prev: OrderState, formData: FormData): Promise
     `এলাকা: ${order.zone}`,
     `ঠিকানা: ${order.address}`,
     `পরিমাণ: ${qty} পিস ${product.name}`,
-    `মোট: ${total} টাকা (ডেলিভারিসহ)`,
+    `মোট: ${total} টাকা (ডেলিভারি ${charge ? charge + " টাকা" : "ফ্রি"})`,
     order.note ? `নির্দেশনা: ${order.note}` : "",
   ]
     .filter(Boolean)

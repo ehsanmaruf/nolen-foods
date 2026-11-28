@@ -1,16 +1,47 @@
 import Image from "next/image";
+import type { CSSProperties } from "react";
+import HeroProcess from "@/app/components/HeroProcess";
 import OrderForm from "@/app/components/OrderForm";
 import ScrollReveal from "@/app/components/ScrollReveal";
 import { faqs } from "@/app/faq";
-import { delivery, product, site } from "@/lib/config";
+import { delivery, freeDeliveryInsideMinQty, product, site } from "@/lib/config";
 import { taka, toBn } from "@/lib/bn";
 
 const phoneBn = toBn(site.phone);
+const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
-const steps = [
-  { t: "রস নামানো", d: "শীতের রাতে খেজুর গাছে হাঁড়ি বেঁধে ভোরে তাজা রস নামানো হয়।" },
-  { t: "জ্বাল দেওয়া", d: "সেই রস বড় পাত্রে ধীরে ধীরে জ্বাল দিয়ে ঘন করা হয়।" },
-  { t: "পাটালি জমানো", d: "ঘন গুড় ছাঁচে ঢেলে ঠান্ডা করে জমিয়ে তৈরি হয় পাটালি।" },
+// আমাদের গুড় বানানোর নিয়ম
+const rules = [
+  { icon: "❄", t: "শুধু শীতের রস", d: "কার্তিক থেকে মাঘ, ঠান্ডা রাতের মিষ্টি রস ছাড়া আমরা গুড় বানাই না।" },
+  { icon: "☀", t: "সূর্য ওঠার আগে রস নামানো", d: "রোদ লাগলে রস টকে যায়, তাই ভোরের আলো ফোটার আগেই হাঁড়ি নামানো হয়।" },
+  { icon: "♨", t: "সেদিনের রস সেদিনই জ্বাল", d: "রস জমিয়ে রাখা হয় না। নামানোর পরপরই তাফালে জ্বাল দেওয়া শুরু।" },
+  { icon: "✕", t: "চিনি মেশানো হয় না", d: "মিষ্টি আসে শুধু খেজুরের রস থেকে।" },
+  { icon: "✿", t: "রং, হাইড্রোজ বা কেমিক্যাল নয়", d: "রং উজ্জ্বল করতে কোনো কিছু দেওয়া হয় না। গুড়ের রং যেমন হওয়ার তেমনই।" },
+  { icon: "◎", t: "পরিষ্কার হাঁড়ি", d: "প্রতিদিন হাঁড়ি ধুয়ে আগুনে সেঁকে নেওয়া হয়, যাতে রস নষ্ট না হয়।" },
+  { icon: "≈", t: "ধীরে জ্বাল, ফেনা ছেঁকে", d: "ঘণ্টার পর ঘণ্টা নেড়ে নেড়ে জ্বাল আর ওপরের ফেনা-ময়লা ছেঁকে ফেলা।" },
+  { icon: "▢", t: "হাতে ঢালা পাটালি", d: "ঘন গুড় ছাঁচে ঢেলে স্বাভাবিকভাবে ঠান্ডা করে জমানো, তারপর প্যাক।" },
+];
+
+// গুড় দিয়ে যা যা বানানো যায়
+const recipes = [
+  { t: "ভাপা পিঠা", d: "চালের গুঁড়ার মাঝে পাটালি কুচি আর নারকেল দিয়ে ভাপে সেদ্ধ।" },
+  { t: "পাটিসাপটা", d: "পাটালি গলিয়ে নারকেল দিয়ে পুর বানিয়ে পাতলা রুটিতে মুড়ে নিন।" },
+  { t: "গুড়ের পায়েস", d: "দুধ-চাল ফুটে নামানোর একটু আগে চুলা কমিয়ে পাটালি দিন, দুধ ফাটবে না।" },
+  { t: "দুধ-চিতই", d: "চিতই পিঠা গুড় গলানো ঘন দুধে সারারাত ভিজিয়ে রাখুন।" },
+  { t: "নারকেল নাড়ু", d: "কোরানো নারকেল আর পাটালি একসাথে জ্বাল দিয়ে গোল করে পাকিয়ে নিন।" },
+  { t: "মুড়ির মোয়া", d: "পাটালি গলিয়ে আঠালো হলে মুড়ি মিশিয়ে হাতে চেপে মোয়া।" },
+  { t: "তেলের পিঠা", d: "চালের গুঁড়ায় গুড় গোলা মিশিয়ে ডুবো তেলে ভাজা।" },
+  { t: "সেমাই ও ফিরনি", d: "চিনির বদলে পাটালি দিলে স্বাদ আর গন্ধ দুটোই অন্যরকম।" },
+];
+
+// যেভাবে খাবেন
+const ways = [
+  { t: "খালিই এক টুকরো", d: "ভাতের পরে বা বিকেলে এক টুকরো পাটালি।" },
+  { t: "মুড়ি-গুড়", d: "শীতের সকালে মুড়ির সাথে পাটালি ভেঙে।" },
+  { t: "রুটি-পরোটার সাথে", d: "গরম রুটিতে পাটালি গুঁড়া ছড়িয়ে মুড়ে নিন।" },
+  { t: "চায়ে চিনির বদলে", d: "চুলা থেকে নামিয়ে কাপে গুড় দিন, নাড়লেই গলে যাবে।" },
+  { t: "দই-গুড়", d: "টক দইয়ের সাথে এক টুকরো গুড়।" },
+  { t: "দুধ-ভাত-গুড়", d: "গরম দুধ-ভাতে পাটালি, ছোটবেলার সেই স্বাদ।" },
 ];
 
 export default function Home() {
@@ -33,9 +64,9 @@ export default function Home() {
         alternateName: ["Khejur Patali Gur", "Date Palm Jaggery"],
         image: [`${site.url}/images/nolen-patali-gur.jpg`],
         description:
-          "খেজুর গাছের রস থেকে উৎপাদিত ঐতিহ্যবাহী খেজুরের পাটালি গুড়। পিঠা, পায়েস, মিষ্টি বা খালি খাওয়ার উপযোগী।",
+          `${product.origin} থেকে আনা, খেজুর গাছের রস থেকে উৎপাদিত ঐতিহ্যবাহী খেজুরের পাটালি গুড়। পিঠা, পায়েস, মিষ্টি বা খালি খাওয়ার উপযোগী।`,
         brand: { "@id": `${site.url}/#org` },
-        weight: { "@type": "QuantitativeValue", value: 300, unitCode: "GRM" },
+        weight: { "@type": "QuantitativeValue", value: product.weightGrams, unitCode: "GRM" },
         offers: {
           "@type": "Offer",
           url: site.url,
@@ -64,78 +95,158 @@ export default function Home() {
     ],
   };
 
+  const freeQtyBn = toBn(freeDeliveryInsideMinQty);
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
+      <div className="announce" role="note">
+        শীতের অফার: ঢাকার ভেতরে {freeQtyBn} পিস বা বেশি নিলে ডেলিভারি <strong>ফ্রি</strong> · সারাদেশে ক্যাশ অন ডেলিভারি
+      </div>
 
       <header className="top">
         <a href="#" className="brand" aria-label="নলেন — প্রথম পাতা">
           <Image src="/images/logo.png" alt="নলেন লোগো" width={110} height={75} priority />
         </a>
         <nav aria-label="প্রধান">
+          <a href="#rules" className="nav-link">গুড়ের গল্প</a>
+          <a href="#uses" className="nav-link">যা বানাবেন</a>
+          <a href="#price" className="nav-link">দাম</a>
           <a href="#order" className="btn btn-small">অর্ডার করুন</a>
         </nav>
       </header>
 
       <main>
+        {/* ── হিরো: উৎপাদনের প্রক্রিয়া ── */}
         <section className="hero">
           <div className="hero-text">
-            <h1>খাঁটি খেজুরের পাটালি গুড়</h1>
+            <p className="eyebrow">অগ্রহায়ণ থেকে মাঘ · শুধু শীতে</p>
+            <h1>শীতের ভোরে নামা রস, জ্বাল দেওয়া খাঁটি পাটালি</h1>
             <p className="lede">
-              খেজুর গাছের রস থেকে তৈরি ঐতিহ্যবাহী পাটালি। পিঠা, পায়েস, যেকোনো মিষ্টি খাবারে, কিংবা খালিই খেয়ে ফেলুন।
+              {product.origin} থেকে আনা খাঁটি খেজুর গুড়। সারারাত হাঁড়িতে জমা খেজুরের রস ভোরে নামিয়ে সেদিনই তাফালে জ্বাল। চিনি নেই, রং নেই, শুধু রস আর আগুন।
             </p>
             <div className="price-tag">
-              <span className="price">{taka(product.pricePerPiece)}</span>
+              <span className="price-wrap">
+                <span className="offer-label">অফার মূল্য · {taka(product.regularPrice - product.pricePerPiece)} ছাড়</span>
+                <span className="price-row">
+                  <s className="old-price" aria-label={`আগের দাম ${taka(product.regularPrice)}`}>{taka(product.regularPrice)}</s>
+                  <span className="price">{taka(product.pricePerPiece)}</span>
+                </span>
+              </span>
               <span className="per">প্রতি পিস<br />{product.weight}</span>
             </div>
-            <a href="#order" className="btn btn-order">অর্ডার করুন</a>
+            <div className="hero-cta">
+              <a href="#order" className="btn btn-order">অর্ডার করুন</a>
+              <a href="#rules" className="btn btn-ghost">কীভাবে তৈরি হয়</a>
+            </div>
           </div>
-          <figure className="hero-img">
+          <HeroProcess />
+        </section>
+
+        {/* ── আমাদের গুড় বানানোর নিয়ম ── */}
+        <section id="rules" className="rules" aria-labelledby="rules-h">
+          <div className="sec-head" data-reveal>
+            <p className="eyebrow">{product.origin}ের গাছ থেকে আপনার ঘরে</p>
+            <h2 id="rules-h">আমাদের গুড় বানানোর নিয়ম</h2>
+            <p>এই নিয়মগুলো আমরা কখনো ভাঙি না। তাই প্রতিটি পাটালিতে পাবেন সেই পুরনো স্বাদ আর গন্ধ।</p>
+          </div>
+          <ol className="rule-grid">
+            {rules.map((r, i) => (
+              <li key={r.t} data-reveal style={delay((i % 4) * 90)}>
+                <span className="rule-icon" aria-hidden="true">{r.icon}</span>
+                <h3>{r.t}</h3>
+                <p>{r.d}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* ── গুড় দিয়ে যা যা বানানো যায় ও যেভাবে খাবেন ── */}
+        <section id="uses" className="uses" aria-labelledby="uses-h">
+          <div className="sec-head" data-reveal>
+            <p className="eyebrow">নানি-দাদির রান্নাঘর</p>
+            <h2 id="uses-h">পাটালি গুড় দিয়ে যা যা বানানো যায়</h2>
+            <p>এই শীতে ঘরে ফিরুক পুরনো স্বাদটা।</p>
+          </div>
+          <ul className="recipe-grid">
+            {recipes.map((r, i) => (
+              <li key={r.t} data-reveal style={delay((i % 4) * 90)}>
+                <h3>{r.t}</h3>
+                <p>{r.d}</p>
+              </li>
+            ))}
+          </ul>
+
+          <h3 className="ways-h" data-reveal>যেভাবে খাবেন</h3>
+          <ul className="ways">
+            {ways.map((w, i) => (
+              <li key={w.t} data-reveal style={delay((i % 3) * 90)}>
+                <strong>{w.t}</strong>
+                <span>{w.d}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* ── এই শীতের খাঁটি খেজুর গুড়: দাম ও ছবি ── */}
+        <section id="price" className="product" aria-labelledby="product-h">
+          <figure className="product-img" data-reveal>
             <Image
               src="/images/nolen-patali-gur.jpg"
               alt="প্যাকেটে মোড়ানো নলেন খেজুরের পাটালি গুড়, পাশে বাটিতে গুড়ের টুকরো"
               width={1536}
               height={1024}
-              priority
-              sizes="(max-width: 860px) 100vw, 58vw"
+              sizes="(max-width: 860px) 100vw, 55vw"
             />
+            <figcaption className="season-badge">এই শীতের নতুন গুড়</figcaption>
           </figure>
-        </section>
-
-        <section className="facts" aria-label="দাম ও ডেলিভারি">
-          <dl>
-            <div data-reveal style={{ "--d": "0ms" } as React.CSSProperties}><dt>দাম</dt><dd>{taka(product.pricePerPiece)} / পিস</dd></div>
-            <div data-reveal style={{ "--d": "90ms" } as React.CSSProperties}><dt>ওজন</dt><dd>{product.weight}</dd></div>
-            <div data-reveal style={{ "--d": "180ms" } as React.CSSProperties}><dt>{delivery.inside.label}</dt><dd>ডেলিভারি {taka(delivery.inside.charge)}</dd></div>
-            <div data-reveal style={{ "--d": "270ms" } as React.CSSProperties}><dt>{delivery.outside.label}</dt><dd>ডেলিভারি {taka(delivery.outside.charge)}</dd></div>
-          </dl>
-        </section>
-
-        <section className="process" aria-labelledby="process-h">
-          <h2 id="process-h" data-reveal>যেভাবে তৈরি হয় পাটালি</h2>
-          <ol>
-            {steps.map((s, i) => (
-              <li key={s.t} data-reveal style={{ "--d": `${i * 140}ms` } as React.CSSProperties}>
-                <span className="step-n" aria-hidden="true">{toBn(i + 1)}</span>
-                <h3>{s.t}</h3>
-                <p>{s.d}</p>
+          <div className="product-info" data-reveal style={delay(150)}>
+            <p className="eyebrow">এই শীতের অফার</p>
+            <h2 id="product-h">এই শীতের খাঁটি খেজুর গুড়</h2>
+            <p className="product-name">{product.name} · {product.origin} থেকে আনা</p>
+            <div className="price-tag">
+              <span className="price-wrap">
+                <span className="offer-label">অফার মূল্য · {taka(product.regularPrice - product.pricePerPiece)} ছাড়</span>
+                <span className="price-row">
+                  <s className="old-price" aria-label={`আগের দাম ${taka(product.regularPrice)}`}>{taka(product.regularPrice)}</s>
+                  <span className="price">{taka(product.pricePerPiece)}</span>
+                </span>
+              </span>
+              <span className="per">প্রতি পিস<br />{product.weight}</span>
+            </div>
+            <ul className="offer-list">
+              <li>
+                <strong>ঢাকার ভেতরে {freeQtyBn} পিস বা বেশি নিলে ডেলিভারি ফ্রি</strong>
+                <span>{freeQtyBn} পিস = {taka(product.pricePerPiece * freeDeliveryInsideMinQty)}, ডেলিভারি চার্জ ছাড়াই</span>
               </li>
-            ))}
-          </ol>
-          <p className="keep" data-reveal>সংরক্ষণ: শুকনো ও ঠান্ডা জায়গায় রাখুন।</p>
+              <li>
+                <strong>ডেলিভারি চার্জ</strong>
+                <span>{delivery.inside.label} {taka(delivery.inside.charge)}, {delivery.outside.label} {taka(delivery.outside.charge)}</span>
+              </li>
+            </ul>
+            <div className="quick-buy">
+              <a href="#order" className="btn btn-order" data-set-qty={freeDeliveryInsideMinQty}>
+                {freeQtyBn} পিস নিন, ফ্রি ডেলিভারি
+              </a>
+              <a href="#order" className="btn btn-ghost" data-set-qty="1">১ পিস নিন</a>
+            </div>
+          </div>
         </section>
 
+        {/* ── অর্ডার ফর্ম ── */}
         <section id="order" className="order" aria-labelledby="order-h">
           <div className="order-intro" data-reveal>
             <h2 id="order-h">অর্ডার করুন</h2>
-            <p>ফর্মটি পূরণ করুন। অর্ডার পেলে আমরা আপনার নম্বরে ফোন করে নিশ্চিত করব।</p>
+            <p>ফর্মটি পূরণ করুন। অর্ডার পেলে আমরা আপনার নম্বরে ফোন করে নিশ্চিত করব। পণ্য হাতে পেয়ে টাকা দিন।</p>
+            <p className="order-offer">ঢাকার ভেতরে {freeQtyBn}+ পিস = ফ্রি ডেলিভারি</p>
             <p className="alt">
               ফোনে অর্ডার: <a href={`tel:${site.phone}`}>{phoneBn}</a>
               <br />
               <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp-এ মেসেজ দিন</a>
             </p>
           </div>
-          <div className="order-card" data-reveal style={{ "--d": "150ms" } as React.CSSProperties}>
+          <div className="order-card" data-reveal style={delay(150)}>
             <OrderForm />
           </div>
         </section>

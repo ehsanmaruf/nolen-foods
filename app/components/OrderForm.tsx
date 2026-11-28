@@ -1,22 +1,53 @@
 "use client";
 
-import { useActionState, useRef, useState, type FocusEvent } from "react";
+import { useActionState, useEffect, useRef, useState, type FocusEvent } from "react";
 import { captureLead, placeOrder, type OrderState } from "@/app/actions";
-import { delivery, product, type Zone } from "@/lib/config";
+import {
+  delivery,
+  deliveryCharge,
+  freeDeliveryInsideMinQty,
+  isFreeDelivery,
+  product,
+  type Zone,
+} from "@/lib/config";
 import { taka, toBn, toEn } from "@/lib/bn";
 
 const initial: OrderState = { status: "idle" };
+const clamp = (n: number) => Math.min(product.maxQty, Math.max(1, Math.round(n) || 1));
 
 export default function OrderForm() {
   const [state, action, pending] = useActionState(placeOrder, initial);
   const prev = state.status === "error" ? state.values : {};
   const err = state.status === "error" ? state.errors : {};
 
-  const [qty, setQty] = useState(Number(prev.qty) || 1);
+  const [qty, setQty] = useState(clamp(Number(prev.qty) || 1));
+  const [qtyText, setQtyText] = useState(toBn(qty));
   const [zone, setZone] = useState<Zone>((prev.zone as Zone) || "inside");
 
+  const changeQty = (n: number) => {
+    const q = clamp(n);
+    setQty(q);
+    setQtyText(toBn(q));
+  };
+
+  // পেজের যেকোনো [data-set-qty] লিংকে চাপলে পরিমাণ বসে যায় (যেমন "১০ পিস নিন")
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const el = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-set-qty]");
+      if (!el) return;
+      const q = clamp(Number(el.dataset.setQty));
+      setQty(q);
+      setQtyText(toBn(q));
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
   const subtotal = qty * product.pricePerPiece;
-  const charge = delivery[zone].charge;
+  const charge = deliveryCharge(zone, qty);
+  const free = isFreeDelivery(zone, qty);
+  const needForFree = freeDeliveryInsideMinQty - qty;
+  const typedOverMax = Number(toEn(qtyText)) > product.maxQty;
 
   // একই নম্বরের জন্য একবারই "আগ্রহী" ইমেইল
   const leadSent = useRef(new Set<string>());
@@ -65,7 +96,13 @@ export default function OrderForm() {
             <label key={z} className={`zone ${zone === z ? "on" : ""}`}>
               <input type="radio" name="zone" value={z} checked={zone === z} onChange={() => setZone(z)} />
               <span>{delivery[z].label}</span>
-              <small>ডেলিভারি {taka(delivery[z].charge)}</small>
+              <small>
+                {isFreeDelivery(z, qty) ? (
+                  <>ডেলিভারি <b className="free">ফ্রি</b></>
+                ) : (
+                  <>ডেলিভারি {taka(delivery[z].charge)}</>
+                )}
+              </small>
             </label>
           ))}
         </div>
@@ -79,13 +116,38 @@ export default function OrderForm() {
       </div>
 
       <div className="field">
-        <span className="label" id="qty-label">কয় পিস নেবেন</span>
-        <div className="qty" role="group" aria-labelledby="qty-label">
-          <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="এক পিস কমান" disabled={qty <= 1}>−</button>
-          <output aria-live="polite">{toBn(qty)} পিস</output>
-          <button type="button" onClick={() => setQty((q) => Math.min(product.maxQty, q + 1))} aria-label="এক পিস বাড়ান" disabled={qty >= product.maxQty}>+</button>
+        <label className="label" htmlFor="qty-input">কয় পিস নেবেন</label>
+        <div className="qty">
+          <button type="button" onClick={() => changeQty(qty - 1)} aria-label="এক পিস কমান" disabled={qty <= 1}>−</button>
+          <input
+            id="qty-input"
+            className="qty-input"
+            inputMode="numeric"
+            autoComplete="off"
+            value={qtyText}
+            onChange={(e) => {
+              const raw = toEn(e.target.value).replace(/\D/g, "").slice(0, 3);
+              setQtyText(toBn(raw));
+              if (raw) setQty(clamp(Number(raw)));
+            }}
+            onBlur={() => setQtyText(toBn(qty))}
+          />
+          <span className="qty-unit">পিস</span>
+          <button type="button" onClick={() => changeQty(qty + 1)} aria-label="এক পিস বাড়ান" disabled={qty >= product.maxQty}>+</button>
           <input type="hidden" name="qty" value={qty} />
         </div>
+        <div className="qty-picks" role="group" aria-label="দ্রুত পরিমাণ বাছাই">
+          {[1, 5, freeDeliveryInsideMinQty, 20].map((n) => (
+            <button key={n} type="button" className={qty === n ? "on" : ""} aria-pressed={qty === n} onClick={() => changeQty(n)}>
+              {toBn(n)} পিস
+            </button>
+          ))}
+        </div>
+        <p className={`qty-note ${typedOverMax || qty >= product.maxQty ? "warn" : ""}`} aria-live="polite">
+          {typedOverMax
+            ? `ওয়েবসাইট থেকে সর্বোচ্চ ${toBn(product.maxQty)} পিস অর্ডার করা যায়। এর বেশি লাগলে ফোন করুন।`
+            : `ওয়েবসাইট থেকে সর্বোচ্চ ${toBn(product.maxQty)} পিস। এর বেশি লাগলে ফোন করুন।`}
+        </p>
         {err.qty && <p className="err">{err.qty}</p>}
       </div>
 
@@ -97,9 +159,25 @@ export default function OrderForm() {
 
       <div className="receipt" aria-live="polite">
         <div><span>{toBn(qty)} পিস × {taka(product.pricePerPiece)}</span><span>{taka(subtotal)}</span></div>
-        <div><span>ডেলিভারি ({delivery[zone].label})</span><span>{taka(charge)}</span></div>
+        <div>
+          <span>ডেলিভারি ({delivery[zone].label})</span>
+          <span>{free ? <><s>{taka(delivery[zone].charge)}</s> <b className="free">ফ্রি</b></> : taka(charge)}</span>
+        </div>
         <div className="total"><span>মোট</span><span>{taka(subtotal + charge)}</span></div>
       </div>
+
+      {zone === "inside" && needForFree > 0 && (
+        <p className="nudge">
+          আর মাত্র <strong>{toBn(needForFree)} পিস</strong> নিলে ঢাকার ভেতরে ডেলিভারি <strong>ফ্রি</strong>!{" "}
+          <button type="button" className="linkish" onClick={() => changeQty(freeDeliveryInsideMinQty)}>
+            {toBn(freeDeliveryInsideMinQty)} পিস করে দিন
+          </button>
+        </p>
+      )}
+      {free && <p className="nudge ok">ঢাকার ভেতরে {toBn(freeDeliveryInsideMinQty)}+ পিস, তাই আপনার ডেলিভারি ফ্রি!</p>}
+      {zone === "outside" && (
+        <p className="nudge muted">ফ্রি ডেলিভারি অফার শুধু ঢাকার ভেতরে {toBn(freeDeliveryInsideMinQty)} বা বেশি পিসে।</p>
+      )}
 
       <button className="btn btn-order" type="submit" disabled={pending}>
         {pending ? "অর্ডার পাঠানো হচ্ছে…" : "অর্ডার করুন"}

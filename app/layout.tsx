@@ -17,7 +17,7 @@ const anek = localFont({
 });
 
 const title = "নলেন | খাঁটি খেজুরের পাটালি গুড় — ঢাকাসহ সারাদেশে হোম ডেলিভারি";
-const description = `খেজুর গাছের রস থেকে তৈরি ঐতিহ্যবাহী খাঁটি পাটালি গুড়। প্রতি পিস ${product.pricePerPiece} টাকা, ওজন ৩০০ গ্রাম। অনলাইনে অর্ডার করুন, ঘরে বসে পান।`;
+const description = `${product.origin} থেকে আনা, খেজুর গাছের রস থেকে তৈরি ঐতিহ্যবাহী খাঁটি পাটালি গুড়। প্রতি পিস ${product.pricePerPiece} টাকা, ওজন ${product.weight}। অনলাইনে অর্ডার করুন, ঘরে বসে পান।`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -32,6 +32,8 @@ export const metadata: Metadata = {
     "নলেন গুড়",
     "গুড় অর্ডার",
     "খেজুর গুড় ঢাকা",
+    "রাজশাহীর খেজুর গুড়",
+    "বানেশ্বরের গুড়",
     "khejur gur",
     "patali gur",
     "date palm jaggery Bangladesh",

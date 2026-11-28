@@ -1,4 +1,4 @@
-// দাম, ওজন, ডেলিভারি চার্জ — সব এখান থেকে বদলান
+// দাম, ওজন, ডেলিভারি চার্জ, অফার — সব এখান থেকে বদলান
 export const site = {
   name: "নলেন",
   tagline: "খাঁটি খেজুর গুড়",
@@ -11,9 +11,12 @@ export const site = {
 
 export const product = {
   name: "খেজুরের পাটালি গুড়",
-  pricePerPiece: 100, // টাকা
-  weight: "৩০০ গ্রাম (±২০ গ্রাম)",
-  maxQty: 20,
+  regularPrice: 300, // আগের দাম (কেটে দেখানো হয়)
+  pricePerPiece: 220, // অফার মূল্য, টাকা
+  origin: "রাজশাহীর বানেশ্বর", // গুড় কোথা থেকে আনা
+  weightGrams: 400,
+  weight: "৪০০ গ্রাম (±২০ গ্রাম)",
+  maxQty: 50, // ওয়েবসাইট থেকে এক অর্ডারে সর্বোচ্চ কত পিস
 };
 
 export const delivery = {
@@ -22,3 +25,12 @@ export const delivery = {
 } as const;
 
 export type Zone = keyof typeof delivery;
+
+// ঢাকার ভেতরে এত পিস বা বেশি নিলে ডেলিভারি ফ্রি
+export const freeDeliveryInsideMinQty = 10;
+
+export const isFreeDelivery = (zone: Zone, qty: number) =>
+  zone === "inside" && qty >= freeDeliveryInsideMinQty;
+
+export const deliveryCharge = (zone: Zone, qty: number) =>
+  isFreeDelivery(zone, qty) ? 0 : delivery[zone].charge;
