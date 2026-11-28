@@ -2,7 +2,7 @@
 export const site = {
   name: "নলেন",
   tagline: "খাঁটি খেজুর গুড়",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://nolenfoods.com",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://nolenfoods.xyz",
   phone: "01410005269",
   whatsapp: "8801410005269",
   facebook: "https://www.facebook.com/share/1AEDdmcXzd/",

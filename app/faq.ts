@@ -5,7 +5,7 @@ const free = toBn(freeDeliveryInsideMinQty);
 
 export const faqs = [
   {
-    q: "এক পিস পাটালি গুড়ের দাম কত?",
+    q: "খেজুরের পাটালি গুড়ের দাম কত?",
     a: `প্রতি পিস ${toBn(product.pricePerPiece)} টাকা। প্রতিটি পিসের ওজন ${product.weight}।`,
   },
   {

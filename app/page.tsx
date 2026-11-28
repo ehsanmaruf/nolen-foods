@@ -61,7 +61,8 @@ export default function Home() {
       {
         "@type": "Product",
         name: `নলেন ${product.name}`,
-        alternateName: ["Khejur Patali Gur", "Date Palm Jaggery"],
+        alternateName: ["খেজুরের পাটালি গুড়", "খেজুর গুড়", "পাটালি গুড়", "Khejur Patali Gur", "Patali Gur", "Date Palm Jaggery"],
+        sku: "NOLEN-PATALI-400",
         image: [`${site.url}/images/nolen-patali-gur.jpg`],
         description:
           `${product.origin} থেকে আনা, খেজুর গাছের রস থেকে উৎপাদিত ঐতিহ্যবাহী খেজুরের পাটালি গুড়। পিঠা, পায়েস, মিষ্টি বা খালি খাওয়ার উপযোগী।`,
@@ -80,6 +81,11 @@ export default function Home() {
               "@type": "OfferShippingDetails",
               shippingRate: { "@type": "MonetaryAmount", value: delivery.inside.charge, currency: "BDT" },
               shippingDestination: { "@type": "DefinedRegion", addressCountry: "BD", addressRegion: "Dhaka" },
+            },
+            {
+              "@type": "OfferShippingDetails",
+              shippingRate: { "@type": "MonetaryAmount", value: delivery.outside.charge, currency: "BDT" },
+              shippingDestination: { "@type": "DefinedRegion", addressCountry: "BD" },
             },
           ],
         },
@@ -205,6 +211,7 @@ export default function Home() {
             <p className="eyebrow">এই শীতের অফার</p>
             <h2 id="product-h">এই শীতের খাঁটি খেজুর গুড়</h2>
             <p className="product-name">{product.name} · {product.origin} থেকে আনা</p>
+            <p className="product-en" lang="en">Khejur Patali Gur · Date Palm Jaggery from Rajshahi</p>
             <div className="price-tag">
               <span className="price-wrap">
                 <span className="offer-label">অফার মূল্য · {taka(product.regularPrice - product.pricePerPiece)} ছাড়</span>
