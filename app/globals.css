@@ -792,3 +792,12 @@ body { overflow-x: clip; }
   .hero::before { animation: none; }
   .reveal-ready .sec-head:not(.in) h2::after { transform: none; }
 }
+
+/* ফুটারে ডেভেলপারের ক্রেডিট */
+.credit { display: inline-block; margin-top: .25rem; font-size: .88rem; }
+.foot .credit a {
+  color: var(--gur); font-weight: 650; text-decoration: none;
+  background: linear-gradient(var(--amber), var(--amber)) no-repeat 0 100% / 0 2px;
+  transition: background-size .35s ease, color .25s ease;
+}
+.foot .credit a:hover { color: var(--molasses); background-size: 100% 2px; text-decoration: none; }

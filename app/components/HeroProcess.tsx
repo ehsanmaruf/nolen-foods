@@ -18,17 +18,14 @@ const SKIN = "#7a4a2c";
 const VEST = "#efe3c8";
 const LUNGI = "#2f6b3a";
 const ROPE = "#c9a46a";
-const GAMCHHA = "#c0392b";
 
-// মাথা ও মাথায় বাঁধা গামছা
+// মাথা: আসল মুখের ছবি, মুখের আকার (চুল-কান-দাড়ি) ধরে কাটা — public/images/gachi-face.png (১৫২×২৪০)
+// শরীরের তুলনায় একটু বড় রাখা, যাতে ছোট স্ক্রিনেও মুখ চেনা যায়; থুতনি বসে গলার কাছে (cy + 14)
+const HW = 24;
+const HH = HW * (240 / 152);
 function Head({ cx, cy }: { cx: number; cy: number }) {
-  return (
-    <>
-      <circle cx={cx} cy={cy} r="8.5" fill={SKIN} />
-      <path d={`M${cx - 8.5} ${cy - 1} a8.5 8.5 0 0 1 17 0z`} fill={GAMCHHA} />
-      <path d={`M${cx - 8} ${cy} l-6 5`} stroke={GAMCHHA} strokeWidth="3" strokeLinecap="round" />
-    </>
-  );
+  const chin = cy + 14;
+  return <image href="/images/gachi-face.png" x={cx - HW / 2} y={chin - HH} width={HW} height={HH} />;
 }
 
 // দাঁড়ানো গাছির শরীর (গেঞ্জি, লুঙ্গি, মাথা); x = শরীরের মাঝখান, পা মাটিতে y=432

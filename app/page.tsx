@@ -277,7 +277,16 @@ export default function Home() {
           <br />
           <a href={site.facebook} target="_blank" rel="noopener noreferrer">ফেসবুক পেজ</a>
         </p>
-        <p className="copy">© {toBn(new Date().getFullYear())} নলেন</p>
+        <p className="copy">
+          © {toBn(new Date().getFullYear())} নলেন
+          <br />
+          <span className="credit">
+            সাইটটি তৈরি করেছেন{" "}
+            <a href="https://md-maruf-portfolio.vercel.app/" target="_blank" rel="noopener">
+              Md. Maruf
+            </a>
+          </span>
+        </p>
       </footer>
 
       <ScrollReveal />
