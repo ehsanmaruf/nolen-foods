@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import HeroProcess from "@/app/components/HeroProcess";
 import OrderForm from "@/app/components/OrderForm";
 import ScrollReveal from "@/app/components/ScrollReveal";
+import Motion from "@/app/components/Motion";
 import { faqs } from "@/app/faq";
 import { delivery, freeDeliveryInsideMinQty, product, site } from "@/lib/config";
 import { taka, toBn } from "@/lib/bn";
@@ -126,7 +127,7 @@ export default function Home() {
         <section className="hero">
           <div className="hero-text">
             <p className="eyebrow">অগ্রহায়ণ থেকে মাঘ · শুধু শীতে</p>
-            <h1>শীতের ভোরে নামা রস, ধীরে জ্বাল দেওয়া পাটালি</h1>
+            <h1>শীতের ভোরে নামা রস, ধীরে জ্বাল দেওয়া <span className="hl">পাটালি</span></h1>
             <p className="lede">
               {product.origin} থেকে আনা খেজুরের পাটালি গুড়। সারারাত হাঁড়িতে জমা খেজুরের রস ভোরে নামিয়ে সেদিনই তাফালে জ্বাল। শীতের রস, পুরনো নিয়মে।
             </p>
@@ -280,6 +281,7 @@ export default function Home() {
       </footer>
 
       <ScrollReveal />
+      <Motion />
 
       <a
         href={`https://wa.me/${site.whatsapp}`}

@@ -206,7 +206,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
   50% { box-shadow: 0 0 0 12px rgba(47, 107, 58, 0); }
 }
 @keyframes ring { from { transform: scale(1); opacity: .55; } to { transform: scale(1.7); opacity: 0; } }
-@keyframes shine { from { left: -60%; } to { left: 130%; } }
+@keyframes shine { from { transform: translateX(0) skewX(-20deg); } to { transform: translateX(475%) skewX(-20deg); } }
 @keyframes drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
 /* হিরো — পেজ খুলতেই একে একে ভেসে ওঠে */
@@ -232,10 +232,14 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 
 /* স্ক্রল করলে ভেসে ওঠা */
 .reveal-ready [data-reveal] {
-  opacity: 0; transform: translateY(28px);
-  transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1);
-  transition-delay: var(--d, 0ms);
+  opacity: 0; transform: translateY(28px); filter: blur(6px);
+  transition:
+    opacity .8s ease var(--d, 0ms),
+    transform .8s cubic-bezier(.2, .7, .2, 1) var(--d, 0ms),
+    filter .8s ease var(--d, 0ms),
+    var(--lift, translate 0s);
 }
+.reveal-ready [data-reveal].in { filter: none; }
 .reveal-ready [data-reveal].in { opacity: 1; transform: none; }
 
 /* কার্ড */
@@ -264,7 +268,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 /* যারা কম মোশন চান */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .reveal-ready [data-reveal] { opacity: 1; transform: none; }
+  .reveal-ready [data-reveal] { opacity: 1; transform: none; filter: none; }
 }
 
 /* ═════════ নতুন অংশগুলো ═════════ */
@@ -278,7 +282,14 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 .announce strong { color: #ffd58a; }
 
 .nav-link { color: var(--molasses); text-decoration: none; font-weight: 600; font-size: .98rem; }
-.nav-link:hover { color: var(--gur); text-decoration: underline; text-underline-offset: 4px; }
+.nav-link { position: relative; transition: color .25s ease; }
+.nav-link::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 2px; border-radius: 2px;
+  background: var(--gur); transform: scaleX(0); transform-origin: right;
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+}
+.nav-link:hover { color: var(--gur); }
+.nav-link:hover::after { transform: scaleX(1); transform-origin: left; }
 
 .eyebrow {
   margin: 0 0 .5rem; font-weight: 650; font-size: .95rem; letter-spacing: .02em;
@@ -561,4 +572,163 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
   .hp-steps li { opacity: 1; transform: none; }
   .hp-spots, .hp-bar, .hp-drops, .hp-bubbles, .hp-steam { display: none; }
   .hp-patali { opacity: 1; }
+}
+
+/* ═════════ মডার্ন মোশন ═════════ */
+@property --glow { syntax: "<color>"; inherits: false; initial-value: transparent; }
+
+html { scroll-padding-top: 90px; }
+body { overflow-x: clip; }
+
+/* স্ক্রল প্রোগ্রেস বার + ছবির স্ক্রল-জুম (যেসব ব্রাউজার সাপোর্ট করে) */
+@supports (animation-timeline: scroll()) {
+  body::before {
+    content: ""; position: fixed; inset: 0 0 auto; height: 3px; z-index: 100; pointer-events: none;
+    background: linear-gradient(90deg, var(--amber), var(--gur));
+    transform-origin: left; transform: scaleX(0);
+    animation: progress linear both; animation-timeline: scroll(root);
+  }
+  .product-img img {
+    animation: img-zoom linear both;
+    animation-timeline: view(); animation-range: entry 0% cover 40%;
+  }
+  @keyframes progress { to { transform: scaleX(1); } }
+  @keyframes img-zoom { from { scale: .9; } to { scale: 1; } }
+}
+
+/* হেডার: স্ক্রল করলে কাচের মতো ঝাপসা, ছোট হয়ে ওপরে আটকে থাকে */
+.top {
+  position: sticky; top: 0; z-index: 40;
+  max-width: none;
+  padding: .6rem max(clamp(1rem, 4vw, 3rem), calc((100vw - 1200px) / 2));
+  transition: padding .35s ease;
+}
+/* হেডারের পেছনের স্তর: শুধু opacity বদলায়, তাই স্ক্রলে হালকা */
+.top::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: rgba(246, 235, 211, .8);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+  box-shadow: 0 12px 30px -22px rgba(59, 31, 18, .55);
+  opacity: 0; transition: opacity .35s ease;
+}
+.scrolled .top::before { opacity: 1; }
+.top .brand img { height: 75px; width: auto; transition: height .35s ease; }
+.scrolled .top { padding-top: .3rem; padding-bottom: .3rem; }
+.scrolled .top .brand img { height: 50px; }
+
+/* হিরোর পেছনে উষ্ণ আলোর ঢেউ */
+.hero { position: relative; isolation: isolate; }
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38% 48% at 18% 30%, rgba(201, 139, 58, .30), transparent 70%),
+    radial-gradient(34% 44% at 82% 18%, rgba(255, 213, 138, .45), transparent 70%),
+    radial-gradient(30% 40% at 60% 85%, rgba(122, 62, 29, .14), transparent 70%);
+  filter: blur(30px);
+  animation: aurora 16s ease-in-out infinite alternate;
+}
+@keyframes aurora {
+  from { transform: translate3d(-2%, 0, 0) scale(1); }
+  to { transform: translate3d(3%, 2%, 0) scale(1.08) rotate(2deg); }
+}
+
+/* হেডলাইনের "পাটালি" শব্দে গুড়-রঙা ঝিলিক */
+.hl {
+  background: linear-gradient(100deg, var(--gur) 20%, var(--amber) 45%, #e0a85a 50%, var(--amber) 55%, var(--gur) 80%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: hl-shine 6s ease-in-out 1.2s infinite;
+}
+@keyframes hl-shine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+
+/* সেকশন শিরোনামের নিচে রেখা আঁকা হয় */
+.sec-head h2::after {
+  content: ""; display: block; width: 3.5rem; height: 3px; margin-top: .7rem; border-radius: 3px;
+  background: linear-gradient(90deg, var(--amber), var(--gur));
+  transform-origin: left; transition: transform .9s cubic-bezier(.2, .7, .2, 1) .35s;
+}
+.reveal-ready .sec-head:not(.in) h2::after { transform: scaleX(0); }
+
+/* কার্ড: মাউসের সাথে আলো, হালকা উঁচু হওয়া */
+.rule-grid li, .recipe-grid li, .ways li, .offer-list li {
+  --lift: translate .4s cubic-bezier(.2, .7, .2, 1), box-shadow .4s ease, border-color .4s ease, --glow .4s ease;
+  transition: var(--lift);
+}
+.rule-grid li, .ways li, .offer-list li {
+  background-image: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 65%);
+}
+.recipe-grid li {
+  background-image:
+    radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 65%),
+    linear-gradient(160deg, #7a3e1d, #3b1f12);
+}
+@media (hover: hover) {
+  .rule-grid li:hover, .ways li:hover, .offer-list li:hover {
+    --glow: rgba(201, 139, 58, .22);
+    translate: 0 -4px; border-color: var(--amber);
+    box-shadow: 0 18px 34px -22px rgba(122, 62, 29, .6);
+  }
+  .recipe-grid li:hover {
+    --glow: rgba(255, 213, 138, .22);
+    translate: 0 -4px; box-shadow: 0 22px 40px -22px rgba(59, 31, 18, .8);
+  }
+  .rule-grid li:hover .rule-icon { transform: rotate(-8deg) scale(1.1); background: var(--gur); }
+  .recipe-grid li:hover::after { transform: scale(1.8); }
+}
+.rule-icon { transition: transform .4s cubic-bezier(.3, 1.6, .5, 1), background .3s ease; }
+.recipe-grid li::after { transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
+
+/* পণ্যের ছবি: মাউস অনুযায়ী হালকা ৩D ঝোঁক, ব্যাজ দোলে */
+.product-img { perspective: 1000px; }
+.product-img img {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .5s cubic-bezier(.2, .7, .2, 1);
+}
+.season-badge { animation: badge-bob 3.2s ease-in-out infinite; }
+@keyframes badge-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(1deg); } }
+
+/* FAQ মসৃণভাবে খোলে-বন্ধ হয় (নতুন ব্রাউজারে) */
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+  .faq details::details-content {
+    height: 0; overflow: hidden;
+    transition: height .4s cubic-bezier(.2, .7, .2, 1), content-visibility .4s allow-discrete;
+  }
+  .faq details[open]::details-content { height: auto; }
+}
+
+/* ───── মোবাইল: হালকা মোশন + নতুন নেভবার ───── */
+@media (max-width: 860px) {
+  /* নেভবার: সবসময় ওপরে আটকে থাকে, একই সাইজ (লেআউট নড়ে না), কাচ-ঝাপসার বদলে প্রায়-নিরেট রং */
+  .top, .scrolled .top { padding: .45rem 1rem; }
+  .top .brand img, .scrolled .top .brand img { height: 48px; transition: none; }
+  .top::before {
+    background: rgba(246, 235, 211, .97);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: 0 1px 0 #e3cfa6, 0 8px 18px -14px rgba(59, 31, 18, .5);
+  }
+  .top .btn-small { padding: .5rem 1.2rem; font-size: 1rem; }
+
+  /* স্ক্রল-রিভিল: ঝাপসা বাদ, ছোট দূরত্ব, দ্রুত */
+  .reveal-ready [data-reveal] {
+    filter: none; transform: translateY(16px);
+    transition: opacity .55s ease var(--d, 0ms), transform .55s cubic-bezier(.2, .7, .2, 1) var(--d, 0ms);
+  }
+
+  /* প্রতি ফ্রেমে পুরো জায়গা আঁকতে হয় এমন অ্যানিমেশন বন্ধ */
+  .hero::before { filter: none; animation: none; }
+  .hl { animation: none; background-position: 50% 0; }
+  .btn-order { animation: none; }
+  .hp-steps li { animation-name: hp-step-lite; }
+}
+@keyframes hp-step-lite {
+  0%, 23% { opacity: 1; translate: 0 -3px; border-color: var(--amber); }
+  27%, 100% { opacity: .5; translate: 0 0; border-color: #e6d3ad; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero::before { animation: none; }
+  .hl { animation: none; background-position: 50% 0; }
+  .reveal-ready .sec-head:not(.in) h2::after { transform: none; }
 }
