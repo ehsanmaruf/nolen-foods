@@ -633,14 +633,9 @@ body { overflow-x: clip; }
   to { transform: translate3d(3%, 2%, 0) scale(1.08) rotate(2deg); }
 }
 
-/* হেডলাইনের "পাটালি" শব্দে গুড়-রঙা ঝিলিক */
-.hl {
-  background: linear-gradient(100deg, var(--gur) 20%, var(--amber) 45%, #e0a85a 50%, var(--amber) 55%, var(--gur) 80%);
-  background-size: 250% 100%;
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: hl-shine 6s ease-in-out 1.2s infinite;
-}
-@keyframes hl-shine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+/* হেডলাইনের "পাটালি" শব্দ: নিরেট গাঢ় গুড়-রং
+   (background-clip: text বাংলা ি-কারের মাথা কেটে ফেলে, তাই গ্রেডিয়েন্ট নয়) */
+.hl { color: var(--gur); }
 
 /* সেকশন শিরোনামের নিচে রেখা আঁকা হয় */
 .sec-head h2::after {
@@ -718,7 +713,6 @@ body { overflow-x: clip; }
 
   /* প্রতি ফ্রেমে পুরো জায়গা আঁকতে হয় এমন অ্যানিমেশন বন্ধ */
   .hero::before { filter: none; animation: none; }
-  .hl { animation: none; background-position: 50% 0; }
   .btn-order { animation: none; }
   .hp-steps li { animation-name: hp-step-lite; }
 }
@@ -729,6 +723,5 @@ body { overflow-x: clip; }
 
 @media (prefers-reduced-motion: reduce) {
   .hero::before { animation: none; }
-  .hl { animation: none; background-position: 50% 0; }
   .reveal-ready .sec-head:not(.in) h2::after { transform: none; }
 }
