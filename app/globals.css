@@ -355,6 +355,8 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 
 /* SVG-এর ভেতরের অংশ */
 .hp-scene * { transform-box: fill-box; transform-origin: center; }
+/* SVG-তে নিজস্ব transform="rotate(… cx cy)" থাকলে সেটা যেন নিজের জায়গায় ঘোরে */
+.hp-scene [transform] { transform-box: view-box; transform-origin: 0 0; }
 .hp-dawn { opacity: 0; animation: hp-dawn 24s ease-in-out infinite; }
 .hp-sun { animation: hp-sun 24s ease-in-out infinite; }
 .hp-moon, .hp-stars { animation: hp-moon 24s ease-in-out infinite; }
@@ -362,7 +364,8 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 .hp-mist { animation: hp-mist 9s ease-in-out infinite alternate; }
 
 @keyframes hp-dawn { 0%, 18% { opacity: 0; } 45%, 88% { opacity: .45; } 100% { opacity: 0; } }
-@keyframes hp-sun { 0%, 18% { transform: translateY(90px); opacity: 0; } 45%, 88% { transform: none; opacity: 1; } 100% { transform: translateY(90px); opacity: 0; } }
+/* সূর্য ওঠে রসের হাঁড়ি নামানোর পরে (ধাপ ২-এর শেষে), কার্ডের "সূর্য ওঠার আগে" কথার সাথে মিলিয়ে */
+@keyframes hp-sun { 0%, 42% { transform: translateY(90px); opacity: 0; } 62%, 90% { transform: none; opacity: 1; } 100% { transform: translateY(90px); opacity: 0; } }
 @keyframes hp-moon { 0%, 18% { opacity: 1; } 40%, 90% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes hp-twinkle { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
 @keyframes hp-mist { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
@@ -380,8 +383,6 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
   80% { opacity: 1; transform: translateY(14px); }
   100% { opacity: 0; transform: translateY(16px); }
 }
-.hp-pot { animation: hp-pot 24s ease-in-out infinite; }
-@keyframes hp-pot { 0%, 26% { transform: none; } 32%, 44% { transform: translateY(-6px) rotate(-3deg); } 50%, 100% { transform: none; } }
 
 .hp-flames path { transform-origin: bottom center; animation: hp-flame .45s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.17s); }
 @keyframes hp-flame { from { transform: scaleY(.82) scaleX(1.05); } to { transform: scaleY(1.12) scaleX(.94); } }
@@ -403,22 +404,88 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
   30% { opacity: .35; }
   100% { opacity: 0; transform: translateY(-40px) scaleY(1.1); }
 }
-.hp-paddle { transform-box: view-box; transform-origin: 548px 250px; animation: hp-stir 1.8s ease-in-out infinite alternate; }
 @keyframes hp-stir { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
 
-.hp-patali { opacity: 0; animation: hp-patali 24s ease-out infinite; animation-delay: calc(var(--i) * .35s); }
-@keyframes hp-patali {
-  0%, 72% { opacity: 0; transform: scale(.2); fill: #c9772f; }
+/* ───── গাছি (২৪ সেকেন্ডের চক্রে, ধাপের কার্ডের সাথে মিলিয়ে) ─────
+   ০–২৫%: গাছে উঠে চাঁছা ও হাঁড়ি বাঁধা, নেমে আসা
+   ২৫–৫০%: ভোরে আবার উঠে রসের হাঁড়ি নিয়ে নামা, তাফালের দিকে হাঁটা
+   ৫০–৭৫%: তাফালে রস ঢালা, তারপর নাড়া · ৭৫–১০০%: নাড়া চলতে থাকে, পাটালি জমে */
+.hp-walker, .hp-pourer, .hp-stirrer, .hp-molder, .hp-cpot { opacity: 0; }
+.hp-climber { animation: hp-climb 24s ease-in-out infinite; }
+@keyframes hp-climb {
+  0% { opacity: 1; transform: translate(-14px, 140px); }
+  10%, 18% { transform: none; }
+  24%, 28% { transform: translate(-14px, 140px); }
+  34%, 36% { transform: none; }
+  41% { opacity: 1; transform: translate(-14px, 140px); }
+  41.01%, 96% { opacity: 0; transform: translate(-14px, 140px); }
+  100% { opacity: 1; transform: translate(-14px, 140px); }
+}
+.hp-inch { animation: hp-inch .5s ease-in-out infinite alternate; }
+@keyframes hp-inch { from { transform: none; } to { transform: translateY(-3px); } }
+.hp-cpot { animation: hp-cpot 24s linear infinite; }
+@keyframes hp-cpot { 0%, 35% { opacity: 0; } 35.5%, 41% { opacity: 1; } 41.5%, 100% { opacity: 0; } }
+
+/* গাছের হাঁড়ি: বাঁধার পর দেখা যায়, নামিয়ে নিলে মিলিয়ে যায় */
+.hp-hang { animation: hp-hang 24s ease-out infinite; }
+@keyframes hp-hang {
+  0%, 13% { opacity: 0; transform: scale(.6); }
+  15%, 34.5% { opacity: 1; transform: none; }
+  35%, 100% { opacity: 0; transform: none; }
+}
+
+.hp-walker { animation: hp-walk 24s linear infinite; }
+@keyframes hp-walk {
+  0%, 41% { opacity: 0; transform: none; }
+  41.01% { opacity: 1; transform: none; }
+  50% { opacity: 1; transform: translateX(180px); }
+  50.01%, 100% { opacity: 0; transform: translateX(180px); }
+}
+.hp-wleg { transform-origin: 50% 0; animation: hp-leg .45s ease-in-out infinite alternate; }
+.hp-wleg-b { animation-delay: -.45s; }
+@keyframes hp-leg { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+
+.hp-pourer { animation: hp-pour 24s linear infinite; }
+@keyframes hp-pour { 0%, 50% { opacity: 0; } 50.01%, 57% { opacity: 1; } 57.01%, 100% { opacity: 0; } }
+.hp-stream { stroke-dasharray: 5 4; animation: hp-stream .5s linear infinite; }
+@keyframes hp-stream { to { stroke-dashoffset: -9; } }
+
+.hp-stirrer { animation: hp-stirrer 24s linear infinite; }
+@keyframes hp-stirrer { 0%, 57% { opacity: 0; } 57.01%, 75% { opacity: 1; } 75.01%, 100% { opacity: 0; } }
+.hp-stir-arms { transform-box: view-box; transform-origin: 305px 362px; animation: hp-stir 1.8s ease-in-out infinite alternate; }
+
+/* গাছি যে ছাঁচে ঢালছেন, সেটাই ভরে ওঠে: ১ম ৭৬–৮০%, ২য় ৮২–৮৬%, ৩য় ৮৮–৯২% */
+.hp-patali { opacity: 0; }
+.hp-p0 { animation: hp-patali-0 24s ease-out infinite; }
+.hp-p1 { animation: hp-patali-1 24s ease-out infinite; }
+.hp-p2 { animation: hp-patali-2 24s ease-out infinite; }
+@keyframes hp-patali-0 {
+  0%, 76% { opacity: 0; transform: scale(.2); fill: #c9772f; }
   80% { opacity: 1; transform: scale(1); fill: #b0612a; }
-  94% { opacity: 1; transform: scale(1); fill: #8a4520; }
+  96% { opacity: 1; transform: scale(1); fill: #8a4520; }
+  100% { opacity: 0; transform: scale(1); fill: #8a4520; }
+}
+@keyframes hp-patali-1 {
+  0%, 82% { opacity: 0; transform: scale(.2); fill: #c9772f; }
+  86% { opacity: 1; transform: scale(1); fill: #b0612a; }
+  96% { opacity: 1; transform: scale(1); fill: #8a4520; }
+  100% { opacity: 0; transform: scale(1); fill: #8a4520; }
+}
+@keyframes hp-patali-2 {
+  0%, 88% { opacity: 0; transform: scale(.2); fill: #c9772f; }
+  92% { opacity: 1; transform: scale(1); fill: #b0612a; }
+  96% { opacity: 1; transform: scale(1); fill: #8a4520; }
   100% { opacity: 0; transform: scale(1); fill: #8a4520; }
 }
 
-.hp-spots > * { opacity: 0; animation: hp-spot 24s ease-in-out infinite; animation-delay: calc(var(--i) * 6s - 24s); }
-@keyframes hp-spot {
-  0% { opacity: 0; stroke-dashoffset: 0; }
-  4%, 21% { opacity: .9; }
-  25%, 100% { opacity: 0; stroke-dashoffset: -60; }
+/* গাছি: ছাঁচে ঢালা, এক ছাঁচ থেকে পরের ছাঁচে সরে যাওয়া (ছাঁচের মাঝে দূরত্ব ৬৪) */
+.hp-molder { opacity: 0; animation: hp-molder 24s ease-in-out infinite; }
+@keyframes hp-molder {
+  0%, 75% { opacity: 0; transform: none; }
+  75.01%, 80% { opacity: 1; transform: none; }
+  82%, 86% { opacity: 1; transform: translateX(64px); }
+  88%, 94% { opacity: 1; transform: translateX(128px); }
+  94.01%, 100% { opacity: 0; transform: translateX(128px); }
 }
 
 /* ───── section heads ───── */
@@ -570,7 +637,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 
 @media (prefers-reduced-motion: reduce) {
   .hp-steps li { opacity: 1; transform: none; }
-  .hp-spots, .hp-bar, .hp-drops, .hp-bubbles, .hp-steam { display: none; }
+  .hp-bar, .hp-drops, .hp-bubbles, .hp-steam { display: none; }
   .hp-patali { opacity: 1; }
 }
 

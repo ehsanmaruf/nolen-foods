@@ -1,17 +1,51 @@
 import type { CSSProperties } from "react";
 
-// হিরোর অ্যানিমেশন: গাছ কাটা → হাঁড়িতে রস → তাফালে জ্বাল → ছাঁচে পাটালি
+// হিরোর অ্যানিমেশন: গাছি গাছে উঠে হাঁড়ি বাঁধেন → ভোরে রস নামান → তাফালে ঢেলে জ্বাল → ছাঁচে পাটালি
 // পুরোটা CSS দিয়ে চলে (globals.css-এর "hero process" অংশ), কোনো JS লাগে না।
 // এক চক্র = ২৪ সেকেন্ড, প্রতিটি ধাপ ৬ সেকেন্ড।
 
 export const processSteps = [
-  { t: "গাছ কাটা ও হাঁড়ি বাঁধা", d: "বিকেলে খেজুর গাছ চেঁছে নল বসিয়ে হাঁড়ি বাঁধা হয়" },
-  { t: "ভোরে রস নামানো", d: "সারারাত ফোঁটা ফোঁটা জমা তাজা রস সূর্য ওঠার আগেই নামানো" },
-  { t: "তাফালে জ্বাল", d: "বড় তাফালে ঘণ্টার পর ঘণ্টা জ্বাল, ফেনা ছেঁকে ফেলা হয়" },
+  { t: "গাছ কাটা ও হাঁড়ি বাঁধা", d: "বিকেলে গাছি গাছে উঠে চেঁছে নল বসিয়ে হাঁড়ি বাঁধেন" },
+  { t: "ভোরে রস নামানো", d: "সূর্য ওঠার আগে গাছি রসভরা হাঁড়ি নামিয়ে আনেন" },
+  { t: "তাফালে জ্বাল", d: "রস তাফালে ঢেলে ঘণ্টার পর ঘণ্টা নেড়ে নেড়ে জ্বাল" },
   { t: "ছাঁচে পাটালি", d: "ঘন গুড় ছাঁচে ঢেলে ঠান্ডা করে জমে তৈরি হয় পাটালি" },
 ];
 
 const v = (n: number) => ({ "--i": n }) as CSSProperties;
+
+// গাছির রং
+const SKIN = "#7a4a2c";
+const VEST = "#efe3c8";
+const LUNGI = "#2f6b3a";
+const ROPE = "#c9a46a";
+const GAMCHHA = "#c0392b";
+
+// মাথা ও মাথায় বাঁধা গামছা
+function Head({ cx, cy }: { cx: number; cy: number }) {
+  return (
+    <>
+      <circle cx={cx} cy={cy} r="8.5" fill={SKIN} />
+      <path d={`M${cx - 8.5} ${cy - 1} a8.5 8.5 0 0 1 17 0z`} fill={GAMCHHA} />
+      <path d={`M${cx - 8} ${cy} l-6 5`} stroke={GAMCHHA} strokeWidth="3" strokeLinecap="round" />
+    </>
+  );
+}
+
+// দাঁড়ানো গাছির শরীর (গেঞ্জি, লুঙ্গি, মাথা); x = শরীরের মাঝখান, পা মাটিতে y=432
+function Body({ x }: { x: number }) {
+  return (
+    <>
+      <path d={`M${x - 10} 384 h20 l2 28 h-24z`} fill={LUNGI} />
+      <path d={`M${x - 10} 398 h20`} stroke="#245530" strokeWidth="2" />
+      <rect x={x - 9} y="352" width="18" height="36" rx="8" fill={VEST} />
+      <Head cx={x} cy={342} />
+    </>
+  );
+}
+
+function Legs({ x }: { x: number }) {
+  return <path d={`M${x - 4} 408 L${x - 6} 432 M${x + 4} 408 L${x + 6} 432`} stroke={SKIN} strokeWidth="5" strokeLinecap="round" />;
+}
 
 export default function HeroProcess() {
   return (
@@ -84,7 +118,9 @@ export default function HeroProcess() {
             </g>
           </g>
 
-          {/* নল ও হাঁড়ি — উচ্চতা বদলাতে translate-এর মান বদলান (সাথে hp-cut ও hp-spots) */}
+          {/* নল ও হাঁড়ি — উচ্চতা বদলাতে translate-এর মান বদলান (সাথে hp-cut)
+              গাছি বাঁধার পর দেখা যায়, ভোরে নামিয়ে নেওয়ার পর মিলিয়ে যায় */}
+          <g className="hp-hang">
           <g transform="translate(0 -50)">
           <path d="M184 244 L 222 254" stroke="#c9b27a" strokeWidth="5" strokeLinecap="round" />
           <path d="M196 232 C 210 244 222 262 228 268" stroke="#a88a5a" strokeWidth="2" fill="none" />
@@ -94,12 +130,44 @@ export default function HeroProcess() {
             <ellipse cx="224" cy="258" rx="2.6" ry="3.6" style={v(1)} />
             <ellipse cx="224" cy="258" rx="2.6" ry="3.6" style={v(2)} />
           </g>
-          <g className="hp-pot">
+          <g>
             <ellipse cx="228" cy="300" rx="30" ry="32" fill="#a4512b" />
             <path d="M206 272 h44 l -4 10 h-36z" fill="#8a4122" />
             <ellipse cx="228" cy="272" rx="22" ry="5" fill="#5a2a14" />
             <path d="M204 296 q 24 10 48 0" stroke="#c86f42" strokeWidth="3" fill="none" opacity=".7" />
           </g>
+          </g>
+          </g>
+
+          {/* গাছি: দড়ি বেঁধে গাছে ওঠা-নামা (আঁকা আছে গাছের মাথার কাছের অবস্থানে) */}
+          <g className="hp-climber">
+            <g className="hp-inch">
+              <ellipse cx="152" cy="254" rx="21" ry="5" fill="none" stroke={ROPE} strokeWidth="2.5" transform="rotate(-10 152 254)" />
+              <path d="M141 258 L153 270" stroke={LUNGI} strokeWidth="8" strokeLinecap="round" />
+              <path d="M153 270 L151 288" stroke={SKIN} strokeWidth="5" strokeLinecap="round" />
+              <path d="M145 258 L157 262" stroke={LUNGI} strokeWidth="8" strokeLinecap="round" />
+              <path d="M157 262 L155 278" stroke={SKIN} strokeWidth="5" strokeLinecap="round" />
+              <rect x="131" y="222" width="17" height="36" rx="8" fill={VEST} />
+              <path d="M130 248 h19 l2 14 h-23z" fill={LUNGI} />
+              <path d="M145 228 L158 230 M145 235 L157 243" stroke={SKIN} strokeWidth="5" strokeLinecap="round" />
+              <Head cx={137} cy={212} />
+              {/* ভোরে নামানোর সময় কোমরে বাঁধা রসের হাঁড়ি */}
+              <g className="hp-cpot">
+                <path d="M131 256 L125 266" stroke={ROPE} strokeWidth="2" />
+                <ellipse cx="122" cy="275" rx="9" ry="10" fill="#a4512b" />
+                <ellipse cx="122" cy="266" rx="6" ry="2" fill="#5a2a14" />
+              </g>
+            </g>
+          </g>
+
+          {/* গাছি: হাঁড়ি হাতে তাফালের দিকে হাঁটা */}
+          <g className="hp-walker">
+            <path className="hp-wleg" d="M116 408 L114 432" stroke={SKIN} strokeWidth="5" strokeLinecap="round" />
+            <path className="hp-wleg hp-wleg-b" d="M124 408 L126 432" stroke={SKIN} strokeWidth="5" strokeLinecap="round" />
+            <Body x={120} />
+            <path d="M114 360 L108 378 M126 360 L136 373" stroke={SKIN} strokeWidth="5" strokeLinecap="round" />
+            <ellipse cx="140" cy="383" rx="11" ry="12" fill="#a4512b" />
+            <ellipse cx="140" cy="372" rx="7" ry="2.4" fill="#5a2a14" />
           </g>
 
           {/* চুলা, তাফাল, ধোঁয়া */}
@@ -122,15 +190,45 @@ export default function HeroProcess() {
             <circle cx="506" cy="355" r="2.2" style={v(3)} />
             <circle cx="372" cy="356" r="2" style={v(2)} />
           </g>
-          {/* নাড়ার খুন্তি */}
-          <g className="hp-paddle">
-            <path d="M470 356 L 548 250" stroke="#7a5232" strokeWidth="6" strokeLinecap="round" />
-            <ellipse cx="468" cy="356" rx="12" ry="5" fill="#7a5232" />
-          </g>
           <g className="hp-steam" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round">
             <path d="M400 330 c -10 -16 10 -26 0 -44 s 10 -28 0 -44" style={v(0)} />
             <path d="M450 330 c -10 -16 10 -26 0 -44 s 10 -28 0 -44" style={v(1)} />
             <path d="M500 330 c -10 -16 10 -26 0 -44 s 10 -28 0 -44" style={v(2)} />
+          </g>
+
+          {/* গাছি: তাফালে রস ঢালা */}
+          <g className="hp-pourer">
+            <Legs x={300} />
+            <Body x={300} />
+            <path d="M305 360 L322 350 M305 366 L326 359" stroke={SKIN} strokeWidth="5" strokeLinecap="round" />
+            <g transform="rotate(55 332 350)">
+              <ellipse cx="332" cy="350" rx="11" ry="12" fill="#a4512b" />
+              <ellipse cx="332" cy="339" rx="7" ry="2.4" fill="#5a2a14" />
+            </g>
+            <path className="hp-stream" d="M343 345 q 8 2 9 12" stroke="#f3dfa8" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+          </g>
+
+          {/* গাছি: খুন্তি দিয়ে নেড়ে নেড়ে জ্বাল */}
+          <g className="hp-stirrer">
+            <Legs x={300} />
+            <Body x={300} />
+            <g className="hp-stir-arms">
+              <path d="M310 352 L 404 358" stroke="#7a5232" strokeWidth="5" strokeLinecap="round" />
+              <ellipse cx="406" cy="358" rx="12" ry="4.5" fill="#7a5232" />
+              <path d="M305 360 L318 353 M305 366 L327 354" stroke={SKIN} strokeWidth="5" strokeLinecap="round" />
+            </g>
+          </g>
+
+          {/* গাছি: ঘন গুড় ছাঁচে ঢালা (একটা একটা করে ছাঁচের ওপর সরে যান) */}
+          <g className="hp-molder">
+            <Legs x={236} />
+            <Body x={236} />
+            <path d="M241 360 L250 392 M241 366 L256 396" stroke={SKIN} strokeWidth="5" strokeLinecap="round" />
+            <g transform="rotate(70 254 404)">
+              <ellipse cx="254" cy="404" rx="9" ry="10" fill="#6b3a1e" />
+              <ellipse cx="254" cy="395" rx="6" ry="2" fill="#3b1f12" />
+            </g>
+            <path className="hp-stream" d="M262 407 Q 250 420 248 446" stroke="#8a4520" strokeWidth="4" strokeLinecap="round" fill="none" />
           </g>
 
           {/* ছাঁচে পাটালি */}
@@ -140,18 +238,10 @@ export default function HeroProcess() {
             {[248, 312, 376].map((cx, k) => (
               <g key={cx}>
                 <ellipse cx={cx} cy="452" rx="26" ry="8" fill="#3b2314" />
-                <ellipse className="hp-patali" cx={cx} cy="451" rx="24" ry="7" fill="#9a5426" style={v(k)} />
+                <ellipse className={`hp-patali hp-p${k}`} cx={cx} cy="451" rx="24" ry="7" fill="#9a5426" />
               </g>
             ))}
           </g>
-        </g>
-
-        {/* প্রতিটি ধাপে কোন অংশ দেখানো হচ্ছে, সেখানে আলোর বৃত্ত */}
-        <g className="hp-spots" fill="none" stroke="#ffd58a" strokeWidth="3" strokeDasharray="6 8">
-          <circle cx="182" cy="188" r="44" style={v(0)} />
-          <circle cx="228" cy="240" r="50" style={v(1)} />
-          <ellipse cx="450" cy="356" rx="140" ry="44" style={v(2)} />
-          <ellipse cx="312" cy="456" rx="116" ry="34" style={v(3)} />
         </g>
       </svg>
 
