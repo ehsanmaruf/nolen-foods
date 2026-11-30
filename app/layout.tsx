@@ -16,8 +16,8 @@ const anek = localFont({
   display: "swap",
 });
 
-const title = `খেজুরের পাটালি গুড় | রাজশাহীর খাঁটি খেজুর গুড় অর্ডার — নলেন`;
-const description = `${product.origin} থেকে আনা খাঁটি খেজুরের পাটালি গুড়। চিনি ও কেমিক্যাল ছাড়া, শীতের তাজা রসে তৈরি। প্রতি পিস ${product.pricePerPiece} টাকা (${product.weight})। ঢাকাসহ সারাদেশে ক্যাশ অন ডেলিভারি।`;
+const title = `খেজুরের পাটালি গুড় | রাজশাহীর খেজুর গুড় অর্ডার — নলেন`;
+const description = `${product.origin} থেকে আনা খেজুরের পাটালি গুড়, শীতের তাজা রসে তৈরি। প্রতি পিস ${product.pricePerPiece} টাকা (${product.weight})। ঢাকাসহ সারাদেশে ক্যাশ অন ডেলিভারি।`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -28,7 +28,6 @@ export const metadata: Metadata = {
     "খেজুরের গুড়",
     "পাটালি গুড়",
     "খেজুরের পাটালি গুড়",
-    "খাঁটি খেজুর গুড়",
     "নলেন গুড়",
     "গুড় অর্ডার",
     "খেজুর গুড় ঢাকা",
@@ -47,7 +46,7 @@ export const metadata: Metadata = {
     siteName: "নলেন",
     title,
     description,
-    images: [{ url: "/images/nolen-patali-gur.jpg", width: 1536, height: 1024, alt: "নলেন খাঁটি খেজুরের পাটালি গুড়" }],
+    images: [{ url: "/images/nolen-patali-gur.jpg", width: 1536, height: 1024, alt: "নলেন খেজুরের পাটালি গুড়" }],
   },
   twitter: { card: "summary_large_image", title, description, images: ["/og.jpg"] },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },

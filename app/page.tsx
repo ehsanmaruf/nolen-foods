@@ -15,8 +15,6 @@ const rules = [
   { icon: "❄", t: "শুধু শীতের রস", d: "কার্তিক থেকে মাঘ, ঠান্ডা রাতের মিষ্টি রস ছাড়া আমরা গুড় বানাই না।" },
   { icon: "☀", t: "সূর্য ওঠার আগে রস নামানো", d: "রোদ লাগলে রস টকে যায়, তাই ভোরের আলো ফোটার আগেই হাঁড়ি নামানো হয়।" },
   { icon: "♨", t: "সেদিনের রস সেদিনই জ্বাল", d: "রস জমিয়ে রাখা হয় না। নামানোর পরপরই তাফালে জ্বাল দেওয়া শুরু।" },
-  { icon: "✕", t: "চিনি মেশানো হয় না", d: "মিষ্টি আসে শুধু খেজুরের রস থেকে।" },
-  { icon: "✿", t: "রং, হাইড্রোজ বা কেমিক্যাল নয়", d: "রং উজ্জ্বল করতে কোনো কিছু দেওয়া হয় না। গুড়ের রং যেমন হওয়ার তেমনই।" },
   { icon: "◎", t: "পরিষ্কার হাঁড়ি", d: "প্রতিদিন হাঁড়ি ধুয়ে আগুনে সেঁকে নেওয়া হয়, যাতে রস নষ্ট না হয়।" },
   { icon: "≈", t: "ধীরে জ্বাল, ফেনা ছেঁকে", d: "ঘণ্টার পর ঘণ্টা নেড়ে নেড়ে জ্বাল আর ওপরের ফেনা-ময়লা ছেঁকে ফেলা।" },
   { icon: "▢", t: "হাতে ঢালা পাটালি", d: "ঘন গুড় ছাঁচে ঢেলে স্বাভাবিকভাবে ঠান্ডা করে জমানো, তারপর প্যাক।" },
@@ -128,9 +126,9 @@ export default function Home() {
         <section className="hero">
           <div className="hero-text">
             <p className="eyebrow">অগ্রহায়ণ থেকে মাঘ · শুধু শীতে</p>
-            <h1>শীতের ভোরে নামা রস, জ্বাল দেওয়া খাঁটি পাটালি</h1>
+            <h1>শীতের ভোরে নামা রস, ধীরে জ্বাল দেওয়া পাটালি</h1>
             <p className="lede">
-              {product.origin} থেকে আনা খাঁটি খেজুর গুড়। সারারাত হাঁড়িতে জমা খেজুরের রস ভোরে নামিয়ে সেদিনই তাফালে জ্বাল। চিনি নেই, রং নেই, শুধু রস আর আগুন।
+              {product.origin} থেকে আনা খেজুরের পাটালি গুড়। সারারাত হাঁড়িতে জমা খেজুরের রস ভোরে নামিয়ে সেদিনই তাফালে জ্বাল। শীতের রস, পুরনো নিয়মে।
             </p>
             <div className="price-tag">
               <span className="price-wrap">
@@ -155,11 +153,11 @@ export default function Home() {
           <div className="sec-head" data-reveal>
             <p className="eyebrow">{product.origin}ের গাছ থেকে আপনার ঘরে</p>
             <h2 id="rules-h">আমাদের গুড় বানানোর নিয়ম</h2>
-            <p>এই নিয়মগুলো আমরা কখনো ভাঙি না। তাই প্রতিটি পাটালিতে পাবেন সেই পুরনো স্বাদ আর গন্ধ।</p>
+            <p>রস নামানো থেকে পাটালি জমানো পর্যন্ত, ধাপে ধাপে যেভাবে তৈরি হয়।</p>
           </div>
           <ol className="rule-grid">
             {rules.map((r, i) => (
-              <li key={r.t} data-reveal style={delay((i % 4) * 90)}>
+              <li key={r.t} data-reveal style={delay((i % 3) * 90)}>
                 <span className="rule-icon" aria-hidden="true">{r.icon}</span>
                 <h3>{r.t}</h3>
                 <p>{r.d}</p>
@@ -195,7 +193,7 @@ export default function Home() {
           </ul>
         </section>
 
-        {/* ── এই শীতের খাঁটি খেজুর গুড়: দাম ও ছবি ── */}
+        {/* ── এই শীতের নতুন খেজুর গুড়: দাম ও ছবি ── */}
         <section id="price" className="product" aria-labelledby="product-h">
           <figure className="product-img" data-reveal>
             <Image
@@ -209,7 +207,7 @@ export default function Home() {
           </figure>
           <div className="product-info" data-reveal style={delay(150)}>
             <p className="eyebrow">এই শীতের অফার</p>
-            <h2 id="product-h">এই শীতের খাঁটি খেজুর গুড়</h2>
+            <h2 id="product-h">এই শীতের নতুন খেজুর গুড়</h2>
             <p className="product-name">{product.name} · {product.origin} থেকে আনা</p>
             <p className="product-en" lang="en">Khejur Patali Gur · Date Palm Jaggery from Rajshahi</p>
             <div className="price-tag">

@@ -1,7 +1,7 @@
 // দাম, ওজন, ডেলিভারি চার্জ, অফার — সব এখান থেকে বদলান
 export const site = {
   name: "নলেন",
-  tagline: "খাঁটি খেজুর গুড়",
+  tagline: "খেজুরের পাটালি গুড়",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://nolenfoods.xyz",
   phone: "01410005269",
   whatsapp: "8801410005269",
